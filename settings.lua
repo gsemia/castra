@@ -22,4 +22,11 @@ data:extend({
         default_value = true,
         order = "a[castra]-c[allow-tank]",
     },
+    {
+        type = "bool-setting",
+        name = "castra-disable-ai",
+        setting_type = "runtime-global",
+        default_value = false,
+        order = "a[castra]-d[disable-ai]",
+    },
 })

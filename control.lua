@@ -2,15 +2,21 @@ local item_cache = require("castra-cache")
 local base_gen = require("base-generator")
 local base_upgrades = require("base-upgrades")
 
+local function ai_disabled()
+    return settings.global["castra-disable-ai"].value
+end
+
 -- Event: on_chunk_generated
 script.on_event(defines.events.on_chunk_generated, function(event)
     local surface = event.surface
     if surface.name == "castra" then
         -- Create an enemy base if there are any ores in the chunk
-        local resources = surface.find_entities_filtered { type = "resource", area = event.area }
-        local distance_from_center = math.sqrt(event.area.left_top.x ^ 2 + event.area.left_top.y ^ 2)
-        if (#resources > 0 or math.random() < 0.04 * math.log(distance_from_center / 40, 5)) and distance_from_center > 200 then
-            base_gen.create_enemy_base(event.area)
+        if not ai_disabled() then
+            local resources = surface.find_entities_filtered { type = "resource", area = event.area }
+            local distance_from_center = math.sqrt(event.area.left_top.x ^ 2 + event.area.left_top.y ^ 2)
+            if (#resources > 0 or math.random() < 0.04 * math.log(distance_from_center / 40, 5)) and distance_from_center > 200 then
+                base_gen.create_enemy_base(event.area)
+            end
         end
 
         -- Remove decorations on light-oil-ocean-deep tiles and nuclear-ground
@@ -212,9 +218,9 @@ script.on_event(defines.events.on_entity_spawned, function(event)
     end
 
     if event.entity.name == "castra-enemy-tank" and event.spawner.name == "data-collector" then
-        -- If the tank is not yet unlocked, destroy it
+        -- If the tank is not yet unlocked or tanks are disabled, destroy it
         item_cache.build_cache_if_needed()
-        if not storage.castra.enemy.tank then
+        if not storage.castra.enemy.tank or not settings.global["castra-allow-enemy-tank"].value then
             event.entity.destroy()
             return
         end
@@ -838,10 +844,12 @@ end
 
 -- on_tick for updating the combat roboport storage
 script.on_event(defines.events.on_tick, function(event)
-    update_castra_research_progress(event)
-    on_tick_update_data_collectors(event)
-    update_combat_roboports(event)
-    randomly_upgrade_base(event)
+    if not ai_disabled() then
+        update_castra_research_progress(event)
+        on_tick_update_data_collectors(event)
+        update_combat_roboports(event)
+        randomly_upgrade_base(event)
+    end
     jammer_updates(event)
 end)
 

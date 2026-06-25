@@ -229,6 +229,11 @@ local function get_castra_research_speed()
         return 0
     end
 
+    local speed_multiplier = settings.global["castra-enemy-research-speed"].value
+    if speed_multiplier == 0 then
+        return 0
+    end
+
     local evolution = game.forces["enemy"].get_evolution_factor("castra")
     -- 90/minute at 100% evolution
     local research_speed = evolution * 90
@@ -261,7 +266,9 @@ local function get_castra_research_speed()
         end
     end
 
-    -- Minimum of 5
+    research_speed = research_speed * speed_multiplier
+
+    -- Minimum of 5 (only when research is not disabled)
     if research_speed < 5 then
         research_speed = 5
     end

@@ -150,11 +150,12 @@ local function update_castra_enemy_data()
     end
     enemy_storage.railgun_tier = railgun_tier
 
-    -- Check highest tier of artillery-shell
     local artillery_tier = nil
-    for _, artillery in pairs(sorted_ammo_types.artillery_shell) do
-        if has_castra_researched_item(artillery) then
-            artillery_tier = artillery
+    if settings.global["castra-allow-enemy-artillery"].value then
+        for _, artillery in pairs(sorted_ammo_types.artillery_shell) do
+            if has_castra_researched_item(artillery) then
+                artillery_tier = artillery
+            end
         end
     end
     enemy_storage.artillery_tier = artillery_tier
@@ -194,8 +195,8 @@ local function update_castra_enemy_data()
     enemy_storage.big_electric_pole = has_castra_researched_item("big-electric-pole")
     enemy_storage.roboport = has_castra_researched_item("roboport")
     enemy_storage.construction_robot = has_castra_researched_item("construction-robot")
-    enemy_storage.tank = has_castra_researched_item("tank")
-    enemy_storage.artillery_turret = has_castra_researched_item("artillery-turret")
+    enemy_storage.tank = settings.global["castra-allow-enemy-tank"].value and has_castra_researched_item("tank")
+    enemy_storage.artillery_turret = settings.global["castra-allow-enemy-artillery"].value and has_castra_researched_item("artillery-turret")
     enemy_storage.spidertron = has_castra_researched_item("spidertron")
     enemy_storage.land_mine = has_castra_researched_item("land-mine")
     enemy_storage.tesla_turret = has_castra_researched_item("tesla-turret")

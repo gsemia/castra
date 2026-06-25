@@ -42,8 +42,7 @@ end
 local function add_turrets(data_collector)
     item_cache.build_cache_if_needed()
     -- Select a random turret type
-    local turret_types = { "gun-turret", "laser-turret", "rocket-turret", "railgun-turret",
-    "tesla-turret", "combat-roboport", "flamethrower-turret", "artillery-turret" }
+    local turret_types = { "gun-turret" }
 
     -- Remove any unresearched turrets
     for i = #turret_types, 1, -1 do
